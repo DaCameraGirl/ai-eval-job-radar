@@ -61,8 +61,8 @@ def _row_html(p: dict, status: dict) -> str:
         <td class="dot">{dot}</td>
         <td><a href="{e(apply_url)}" target="_blank" rel="noopener" data-pulse-event="job_click">{e(p['name'])}</a></td>
         <td>{badge}</td>
-        <td class="notes">{e(p.get('pay_notes', ''))}</td>
-        <td class="notes">{e(p.get('fit_notes', ''))}</td>
+        <td class="notes" data-label="Pay notes">{e(p.get('pay_notes', ''))}</td>
+        <td class="notes" data-label="Why it fits">{e(p.get('fit_notes', ''))}</td>
       </tr>"""
 
 
