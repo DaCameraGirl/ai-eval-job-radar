@@ -42,3 +42,22 @@ a:hover { text-decoration: underline; }
 }
 
 footer { margin-top: 3rem; font-size: .8rem; color: #6b7280; }
+
+/* Phones: each platform row becomes a card, so nothing scrolls sideways. */
+@media (max-width: 640px) {
+  table, tbody { display: block; }
+  thead { display: none; }
+  tr { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr) auto; gap: .2rem .5rem; align-items: center; padding: .7rem 0; border-top: 1px solid #161b26; }
+  td { display: block; padding: 0; border: 0; min-width: 0; overflow-wrap: anywhere; }
+  td.notes { grid-column: 1 / -1; }
+  td.notes::before { content: attr(data-label); display: block; color: #6b7280; font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; }
+  td.notes:empty { display: none; }
+}
+
+/* Cheetah Pulse visitor counter, quiet radar-readout style */
+.pulse-footer { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-top: 1rem; font-size: .78rem; color: #8b93a7; }
+.pulse-counter { border: 1px solid #1c2230; border-radius: 999px; padding: .15rem .65rem; background: #0f141d; font-variant-numeric: tabular-nums; }
+.pulse-counter[hidden] { display: none; }
+.pulse-counter b { color: #6ea8fe; font-weight: 600; }
+.pulse-privacy { color: #6b7280; }
+.pulse-footer:not(:has(.pulse-counter:not([hidden]))) .pulse-privacy { display: none; }
