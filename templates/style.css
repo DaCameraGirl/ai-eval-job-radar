@@ -42,3 +42,11 @@ a:hover { text-decoration: underline; }
 }
 
 footer { margin-top: 3rem; font-size: .8rem; color: #6b7280; }
+
+/* Cheetah Pulse visitor counter, quiet radar-readout style */
+.pulse-footer { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-top: 1rem; font-size: .78rem; color: #8b93a7; }
+.pulse-counter { border: 1px solid #1c2230; border-radius: 999px; padding: .15rem .65rem; background: #0f141d; font-variant-numeric: tabular-nums; }
+.pulse-counter[hidden] { display: none; }
+.pulse-counter b { color: #6ea8fe; font-weight: 600; }
+.pulse-privacy { color: #6b7280; }
+.pulse-footer:not(:has(.pulse-counter:not([hidden]))) .pulse-privacy { display: none; }

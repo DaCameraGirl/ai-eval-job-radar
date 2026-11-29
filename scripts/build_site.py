@@ -59,7 +59,7 @@ def _row_html(p: dict, status: dict) -> str:
     return f"""
       <tr>
         <td class="dot">{dot}</td>
-        <td><a href="{e(apply_url)}" target="_blank" rel="noopener">{e(p['name'])}</a></td>
+        <td><a href="{e(apply_url)}" target="_blank" rel="noopener" data-pulse-event="job_click">{e(p['name'])}</a></td>
         <td>{badge}</td>
         <td class="notes">{e(p.get('pay_notes', ''))}</td>
         <td class="notes">{e(p.get('fit_notes', ''))}</td>
@@ -107,6 +107,8 @@ def build() -> Path:
     out = SITE / "index.html"
     out.write_text(page, encoding="utf-8")
     (SITE / ".nojekyll").write_text("", encoding="utf-8")
+    # Cheetah Pulse visitor counter: the snippet is vendored next to the page.
+    (SITE / "pulse.js").write_text((TEMPLATES / "pulse.js").read_text(encoding="utf-8"), encoding="utf-8")
     print(f"[build_site] wrote {out} ({len(platforms)} platforms)")
     return out
 

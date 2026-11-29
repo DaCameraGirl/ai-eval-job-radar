@@ -20,6 +20,21 @@ __SECTIONS__
       Signup status is a best-effort heuristic, not a guarantee. Always confirm on the
       platform. Built from data/platforms.yml. The interactive version runs on Streamlit.
     </footer>
+    <p class="pulse-footer" aria-label="Visitor counts">
+      <span class="pulse-counter" data-pulse="visitors" hidden>Estimated visitors <b data-pulse-value></b></span>
+      <span class="pulse-counter" data-pulse="visits" hidden>Visits <b data-pulse-value></b></span>
+      <a class="pulse-privacy" href="https://cheetah-pulse.REPLACE-SUBDOMAIN.workers.dev/privacy" rel="noopener" target="_blank">counter privacy</a>
+    </p>
   </div>
+  <script async src="pulse.js" data-app="ai-eval-job-radar" data-endpoint="https://cheetah-pulse.REPLACE-SUBDOMAIN.workers.dev"></script>
+  <script>
+    // Count apply-link clicks. Never blocks the link and never throws.
+    document.addEventListener('click', function (ev) {
+      try {
+        var a = ev.target.closest && ev.target.closest('a[data-pulse-event]');
+        if (a && window.pulse) window.pulse.track(a.getAttribute('data-pulse-event'));
+      } catch (e) {}
+    });
+  </script>
 </body>
 </html>
