@@ -133,6 +133,10 @@ python -m scripts.refresh
 
 # See it:
 streamlit run app/streamlit_app.py
+
+# Run the offline test suite (no network, no keys):
+pip install -r requirements-dev.txt
+pytest -q
 ```
 
 <p align="center"><img src="docs/readme-divider.svg" width="720" alt="" /></p>
@@ -153,7 +157,9 @@ quantum key anywhere in this project. Never commit `.env`.
 <p align="center"><img src="https://capsule-render.vercel.app/api?type=waving&color=0:070b14,100:12102a&height=50&section=header&text=Adding%20a%20platform&fontSize=22&fontColor=e6edf3&animation=twinkling" width="720" alt="Adding a platform" /></p>
 
 
-Edit `data/platforms.yml`, open a pull request, let CI check it. To promote something the
+Edit `data/platforms.yml`, open a pull request, let CI check it. The tests in
+`tests/test_registry.py` catch missing fields, duplicate ids, unknown categories and
+non-https links before they reach the dashboard. To promote something the
 robot found, move it out of `discovered_candidates.yml` into `platforms.yml` and write
 real fit and pay notes for it.
 

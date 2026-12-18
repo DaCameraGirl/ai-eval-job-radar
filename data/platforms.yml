@@ -9,7 +9,8 @@
 #   name          display name
 #   url           main marketing/site URL (used for link health)
 #   signup_url    where you actually apply (used for signup-status sniffing)
-#   category      one of: expert_match, eval_platform, research_fellowship, microtask
+#   category      one of: expert_match, eval_platform, research_fellowship, microtask,
+#                 contest, ip_research
 #   tier          1 = best fit for you, 2 = solid, 3 = long shot / watch
 #   fit_notes     why it does or does not suit your profile
 #   pay_notes     honest, hand-curated. No invented numbers.

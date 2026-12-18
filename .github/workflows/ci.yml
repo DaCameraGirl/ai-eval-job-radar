@@ -25,6 +25,9 @@ jobs:
       - name: Lint (ruff)
         run: ruff check .
 
+      - name: Unit tests (offline, no network or API keys)
+        run: pytest -q
+
       - name: Build pipeline offline (loads seed + dbt build, no network)
         run: python -m scripts.refresh --skip-network
 
