@@ -33,6 +33,11 @@ jobs:
         run: python -m scripts.refresh
 
       - name: Open a pull request with any changes
+        id: cpr
+        # The refreshed data is pushed to bot/weekly-refresh before the PR is
+        # requested, so a refused PR must not throw away the week's work or
+        # turn the run red. The next step explains what happened instead.
+        continue-on-error: true
         uses: peter-evans/create-pull-request@v6
         with:
           branch: bot/weekly-refresh
@@ -49,3 +54,19 @@ jobs:
             `data/discovered_candidates.yml`, then merge if it looks right.
           labels: automated, data-refresh
           delete-branch: true
+
+      - name: Explain where the data went if the pull request was refused
+        if: steps.cpr.outcome == 'failure'
+        run: |
+          {
+            echo "## Weekly refresh data is on the bot/weekly-refresh branch"
+            echo
+            echo "The refresh ran and its changes were pushed, but GitHub refused to open"
+            echo "the pull request. That happens when the repository setting"
+            echo "**Settings > Actions > General > Allow GitHub Actions to create and approve pull requests**"
+            echo "is off."
+            echo
+            echo "Review the changes here and open the pull request by hand:"
+            echo "${{ github.server_url }}/${{ github.repository }}/compare/main...bot/weekly-refresh"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "::warning::Pull request not opened (Actions may not create PRs here). Data is on bot/weekly-refresh; see the run summary."
