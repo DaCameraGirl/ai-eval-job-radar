@@ -9,6 +9,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  issues: write
 
 jobs:
   refresh:
@@ -33,6 +34,11 @@ jobs:
         run: python -m scripts.refresh
 
       - name: Open a pull request with any changes
+        id: cpr
+        # The refreshed data is pushed to bot/weekly-refresh before the PR is
+        # requested, so a refused PR must not throw away the week's work or
+        # turn the run red. The next step explains what happened instead.
+        continue-on-error: true
         uses: peter-evans/create-pull-request@v6
         with:
           branch: bot/weekly-refresh
@@ -49,3 +55,41 @@ jobs:
             `data/discovered_candidates.yml`, then merge if it looks right.
           labels: automated, data-refresh
           delete-branch: true
+
+      - name: Explain where the data went if the pull request was refused
+        if: steps.cpr.outcome == 'failure'
+        run: |
+          {
+            echo "## Weekly refresh data is on the bot/weekly-refresh branch"
+            echo
+            echo "The refresh ran and its changes were pushed, but GitHub refused to open"
+            echo "the pull request. That happens when the repository setting"
+            echo "**Settings > Actions > General > Allow GitHub Actions to create and approve pull requests**"
+            echo "is off."
+            echo
+            echo "Review the changes here and open the pull request by hand:"
+            echo "${{ github.server_url }}/${{ github.repository }}/compare/main...bot/weekly-refresh"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "::warning::Pull request not opened (Actions may not create PRs here). Data is on bot/weekly-refresh; see the run summary."
+
+      - name: Keep one open issue pointing at the waiting data
+        # A refused pull request leaves the run green, so without this nobody
+        # would be told the week's data is waiting. Reuse one open issue
+        # instead of opening a new one every Monday.
+        if: steps.cpr.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMPARE_URL: ${{ github.server_url }}/${{ github.repository }}/compare/main...bot/weekly-refresh
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Weekly refresh data waiting on bot/weekly-refresh"
+          body="The weekly refresh ran on $(date -u +%Y-%m-%d) and pushed its changes to bot/weekly-refresh, but GitHub refused to open the pull request (Settings > Actions > General > Allow GitHub Actions to create and approve pull requests is off).
+
+          Review the changes: ${COMPARE_URL}
+          Run: ${RUN_URL}"
+          number=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --repo "$GITHUB_REPOSITORY" --body "$body"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "$body"
+          fi
